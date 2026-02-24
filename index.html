@@ -654,7 +654,7 @@
 <!-- ========== PRE-GAME CTA ========== -->
 <div id="view-cta" class="view active">
   <div class="cta-resort-name">THE BEACH CALATAGAN MEDITERRANEO</div>
-  <div class="cta-main-title">Azure Odyssey</div>
+  <div class="cta-main-title">The Beach Odyssey</div>
   <div class="cta-subtitle">ECO-EXPLORER CHALLENGE</div>
 
   <div class="ocean-scene">
@@ -670,6 +670,24 @@
     Scan to join the Odyssey and earn your place on our <strong style="color:var(--gold-light)">Legacy Wall.</strong><br>
     Every small act keeps The Beach beautiful — for you, for the sea, and for all who come after.
   </p>
+
+  <!-- THEMED QR CODE -->
+  <div style="margin: 4px auto 28px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+    <!-- outer frame -->
+    <div style="position:relative; display:inline-block; padding: 18px; background: rgba(8,26,69,0.95); border-radius: 20px; box-shadow: 0 0 40px rgba(201,168,76,0.15), 0 8px 32px rgba(0,0,0,0.4);">
+      <!-- corner brackets — top-left -->
+      <div style="position:absolute;top:8px;left:8px;width:22px;height:22px;border-top:3px solid #e8c96a;border-left:3px solid #e8c96a;border-radius:4px 0 0 0;"></div>
+      <!-- top-right -->
+      <div style="position:absolute;top:8px;right:8px;width:22px;height:22px;border-top:3px solid #e8c96a;border-right:3px solid #e8c96a;border-radius:0 4px 0 0;"></div>
+      <!-- bottom-left -->
+      <div style="position:absolute;bottom:8px;left:8px;width:22px;height:22px;border-bottom:3px solid #e8c96a;border-left:3px solid #e8c96a;border-radius:0 0 0 4px;"></div>
+      <!-- bottom-right -->
+      <div style="position:absolute;bottom:8px;right:8px;width:22px;height:22px;border-bottom:3px solid #e8c96a;border-right:3px solid #e8c96a;border-radius:0 0 4px 0;"></div>
+      <!-- QR canvas -->
+      <canvas id="qrCanvas" width="160" height="160" style="display:block;border-radius:6px;"></canvas>
+    </div>
+    <div style="font-family:'Cinzel',serif;font-size:0.58rem;letter-spacing:3px;color:var(--foam);opacity:0.65;">POINT YOUR CAMERA TO SCAN</div>
+  </div>
 
   <div class="cta-divider"></div>
 
@@ -702,7 +720,7 @@
 <div class="view" id="view-guest">
   <div class="top-bar">
     <div>
-      <div class="resort-name">AZURE ODYSSEY</div>
+      <div class="resort-name">THE BEACH ODYSSEY</div>
       <div class="guest-name-small" id="displayName">Guest</div>
     </div>
     <div style="display:flex;align-items:center;gap:10px;">
@@ -1323,6 +1341,41 @@
 
   // ====== INIT — try restoring session on page load ======
   tryRestoreSession();
+
+  // ====== THEMED QR CODE RENDERING ======
+  function renderThemedQR() {
+    const canvas = document.getElementById('qrCanvas');
+    if (!canvas) return;
+    const ctx2d = canvas.getContext('2d');
+    const img = new Image();
+    img.onload = function() {
+      // Draw original QR to canvas
+      ctx2d.drawImage(img, 0, 0, 160, 160);
+      // Get pixel data
+      const imageData = ctx2d.getImageData(0, 0, 160, 160);
+      const data = imageData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i+1], b = data[i+2];
+        const brightness = (r + g + b) / 3;
+        if (brightness < 100) {
+          // Dark pixels (QR modules) → gold (#e8c96a)
+          data[i]   = 232; // R
+          data[i+1] = 201; // G
+          data[i+2] = 106; // B
+        } else {
+          // Light pixels (background) → deep navy (#081a45)
+          data[i]   = 8;
+          data[i+1] = 26;
+          data[i+2] = 69;
+        }
+      }
+      ctx2d.putImageData(imageData, 0, 0);
+    };
+    img.src = 'data:image/jpeg;base64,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';
+  }
+
+  // Run QR render on page load
+  window.addEventListener('load', renderThemedQR);
 </script>
 </body>
 </html>

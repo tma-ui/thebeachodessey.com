@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eco-Explorer | The Beach Calatagan Mediterraneo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d2c6b;
+    --navy-dark: #081a45;
+    --navy-mid: #1a3d8a;
+    --sea: #1e6fa8;
+    --sky: #4ba3d3;
+    --foam: #a8d8ea;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --green: #2d8a5e;
+    --green-light: #4db88a;
+    --white: #fff;
+    --text-light: rgba(255,255,255,0.85);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--navy-dark);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 80%, rgba(30,111,168,0.3) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(75,163,211,0.2) 0%, transparent 50%),
+      linear-gradient(160deg, #081a45 0%, #0d2c6b 40%, #0a2258 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .wave-bg {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 180px;
+    z-index: 0;
+    opacity: 0.12;
+    pointer-events: none;
+  }
+  .wave-bg svg { width: 100%; height: 100%; }
+
+  /* VIEWS */
+  .view { display: none; position: relative; z-index: 1; min-height: 100vh; padding-bottom: 40px; }
+  .view.active { display: block; }
+
+  /* ===== PRE-GAME CTA ===== */
+  #view-cta {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    text-align: center;
+    padding: 48px 28px;
+    position: relative;
+    z-index: 1;
+  }
+  #view-cta.active { display: flex; }
+
+  .cta-resort-name {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.6rem, 2vw, 0.8rem);
+    letter-spacing: 5px;
+    color: var(--foam);
+    margin-bottom: 8px;
+    opacity: 0.8;
+  }
+  .cta-main-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 7vw, 3.2rem);
+    color: var(--gold-light);
+    text-shadow: 0 2px 40px rgba(201,168,76,0.5);
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .cta-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.7rem, 2.5vw, 0.9rem);
+    letter-spacing: 5px;
+    color: var(--sky);
+    margin-bottom: 36px;
+  }
+  .ocean-scene {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 60%, rgba(30,111,168,0.4), rgba(8,26,69,0.9));
+    border: 2px solid rgba(75,163,211,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin: 0 auto 36px;
+    box-shadow: 0 0 60px rgba(30,111,168,0.3);
+    animation: breathe 4s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { box-shadow: 0 0 40px rgba(30,111,168,0.3); transform: scale(1); }
+    50% { box-shadow: 0 0 80px rgba(75,163,211,0.5); transform: scale(1.04); }
+  }
+  .ocean-scene .main-emoji { font-size: 5rem; animation: floatAnim 5s ease-in-out infinite; }
+  @keyframes floatAnim {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-12px) rotate(3deg); }
+  }
+  .orbit-item {
+    position: absolute;
+    font-size: 1.3rem;
+    animation: orbit 9s linear infinite;
+  }
+  .orbit-item:nth-child(2) { animation-delay: -2.25s; }
+  .orbit-item:nth-child(3) { animation-delay: -4.5s; }
+  .orbit-item:nth-child(4) { animation-delay: -6.75s; }
+  @keyframes orbit {
+    0%   { transform: rotate(0deg) translateX(82px) rotate(0deg); }
+    100% { transform: rotate(360deg) translateX(82px) rotate(-360deg); }
+  }
+  .cta-tagline {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1rem, 3.5vw, 1.3rem);
+    color: var(--white);
+    line-height: 1.8;
+    max-width: 420px;
+    margin-bottom: 10px;
+  }
+  .cta-tagline em { font-style: normal; color: var(--gold-light); }
+  .cta-sub {
+    font-size: 0.88rem;
+    color: var(--foam);
+    max-width: 360px;
+    margin-bottom: 36px;
+    line-height: 1.7;
+    opacity: 0.85;
+  }
+  .cta-divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0 auto 32px;
+  }
+
+  /* ===== SIGN-IN FORM ===== */
+  #splash {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .logo-area h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.1rem, 4vw, 1.8rem);
+    color: var(--gold-light);
+    letter-spacing: 2px;
+    text-shadow: 0 2px 20px rgba(201,168,76,0.4);
+  }
+  .logo-area p {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.6rem, 2vw, 0.82rem);
+    letter-spacing: 6px;
+    color: var(--foam);
+    margin-top: 4px;
+    margin-bottom: 28px;
+  }
+  .form-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(75,163,211,0.22);
+    border-radius: 20px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 360px;
+    margin-bottom: 18px;
+    backdrop-filter: blur(8px);
+  }
+  .form-card h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    color: var(--sky);
+    margin-bottom: 18px;
+  }
+  .input-group { display: flex; flex-direction: column; gap: 13px; margin-bottom: 18px; }
+  .input-group input {
+    background: rgba(255,255,255,0.07);
+    border: 1.5px solid rgba(75,163,211,0.28);
+    border-radius: 10px;
+    padding: 13px 18px;
+    color: white;
+    font-size: 0.98rem;
+    font-family: 'Lato', sans-serif;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .input-group input::placeholder { color: rgba(255,255,255,0.32); }
+  .input-group input:focus { outline: none; border-color: var(--sky); background: rgba(255,255,255,0.11); }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--green), var(--green-light));
+    border: none; border-radius: 10px;
+    padding: 14px 40px;
+    font-family: 'Cinzel', serif; font-size: 0.92rem; font-weight: 600; color: white;
+    cursor: pointer; letter-spacing: 2px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(45,138,94,0.4);
+    width: 100%;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(45,138,94,0.6); }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border: none; border-radius: 12px;
+    padding: 15px 44px;
+    font-family: 'Cinzel', serif; font-size: 1.05rem; font-weight: 700; color: var(--navy-dark);
+    cursor: pointer; letter-spacing: 2px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 24px rgba(201,168,76,0.45);
+  }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 36px rgba(201,168,76,0.65); }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1.5px solid rgba(201,168,76,0.45);
+    border-radius: 10px;
+    padding: 11px 28px;
+    font-family: 'Lato', sans-serif; font-size: 0.82rem; color: var(--gold-light);
+    cursor: pointer; letter-spacing: 2px;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: rgba(201,168,76,0.1); border-color: var(--gold-light); }
+
+  /* ===== TOP BAR ===== */
+  .top-bar {
+    background: rgba(8,26,69,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(75,163,211,0.2);
+    padding: 13px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .top-bar .resort-name { font-family: 'Cinzel', serif; font-size: 0.68rem; color: var(--gold-light); letter-spacing: 3px; }
+  .top-bar .guest-name-small { font-size: 0.8rem; color: var(--foam); }
+  .eco-score-pill {
+    background: linear-gradient(135deg, var(--green), #1d6644);
+    border-radius: 20px; padding: 6px 13px;
+    font-weight: 700; font-size: 0.98rem;
+    display: flex; align-items: center; gap: 5px;
+    box-shadow: 0 2px 12px rgba(45,138,94,0.4);
+  }
+
+  .section { padding: 18px 18px; max-width: 540px; margin: 0 auto; }
+
+  /* TOTEM */
+  .totem-card {
+    background: linear-gradient(135deg, rgba(13,44,107,0.8), rgba(30,111,168,0.3));
+    border: 1px solid rgba(75,163,211,0.3);
+    border-radius: 20px; padding: 22px;
+    text-align: center; margin-bottom: 18px;
+    position: relative; overflow: hidden;
+  }
+  .totem-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(75,163,211,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .totem-creature {
+    font-size: 4.8rem; display: block;
+    animation: totemFloat 4s ease-in-out infinite;
+    filter: drop-shadow(0 4px 20px rgba(77,184,138,0.5));
+  }
+  @keyframes totemFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .totem-level { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold-light); margin: 7px 0 4px; }
+  .totem-desc { font-size: 0.81rem; color: var(--text-light); }
+  .progress-wrap { margin: 14px 0 6px; }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.7rem; color: var(--foam); margin-bottom: 6px; letter-spacing: 1px;
+  }
+  .progress-track {
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px; height: 13px; overflow: hidden;
+    border: 1px solid rgba(75,163,211,0.2);
+  }
+  .progress-fill {
+    height: 100%; border-radius: 20px;
+    background: linear-gradient(90deg, var(--green), var(--green-light), #7cd4a8);
+    transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+  }
+  .progress-fill::after {
+    content: '';
+    position: absolute; top: 2px; left: 8px; right: 8px; bottom: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    border-radius: 10px; animation: shimmer 2s infinite;
+  }
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif; font-size: 0.82rem;
+    color: var(--gold-light); letter-spacing: 3px;
+    margin-bottom: 13px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, rgba(201,168,76,0.4), transparent);
+  }
+
+  /* QUEST CARDS */
+  .quest-card {
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(75,163,211,0.18);
+    border-radius: 15px; padding: 15px;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 13px;
+    cursor: pointer; transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .quest-card:hover { border-color: rgba(75,163,211,0.5); background: rgba(255,255,255,0.08); transform: translateX(4px); }
+  .quest-card.completed {
+    background: rgba(45,138,94,0.12);
+    border-color: rgba(77,184,138,0.4);
+    cursor: default;
+  }
+  .quest-card.completed:hover { transform: none; }
+  .quest-card.completed::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(45,138,94,0.08), transparent);
+    pointer-events: none;
+  }
+  .quest-icon {
+    width: 46px; height: 46px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.45rem; flex-shrink: 0;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.09);
+  }
+  .quest-info { flex: 1; min-width: 0; }
+  .quest-name { font-weight: 700; font-size: 0.92rem; margin-bottom: 3px; }
+  .quest-desc { font-size: 0.74rem; color: var(--text-light); line-height: 1.4; }
+  .quest-points {
+    background: rgba(201,168,76,0.11);
+    border: 1px solid rgba(201,168,76,0.28);
+    border-radius: 9px; padding: 5px 9px;
+    text-align: center; flex-shrink: 0;
+  }
+  .quest-points .pts { font-family: 'Cinzel', serif; font-weight: 700; font-size: 0.92rem; color: var(--gold-light); }
+  .quest-points .pts-label { font-size: 0.56rem; color: var(--foam); letter-spacing: 1px; }
+  .check-circle {
+    width: 25px; height: 25px; border-radius: 50%;
+    border: 2px solid rgba(75,163,211,0.3);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 0.72rem; color: transparent;
+    transition: all 0.3s;
+  }
+  .quest-card.completed .check-circle { background: var(--green); border-color: var(--green-light); color: white; }
+
+  /* REWARD CARD */
+  .reward-card {
+    background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(232,201,106,0.04));
+    border: 1.5px solid rgba(201,168,76,0.38);
+    border-radius: 20px; padding: 22px;
+    text-align: center; position: relative; overflow: hidden; margin-bottom: 10px;
+  }
+  .reward-card::before {
+    content: '';
+    position: absolute; top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: conic-gradient(transparent, rgba(201,168,76,0.04), transparent 30%);
+    animation: spinConic 10s linear infinite;
+  }
+  @keyframes spinConic { to { transform: rotate(360deg); } }
+  .reward-card h3 { font-family: 'Cinzel', serif; font-size: 1rem; color: var(--gold-light); margin-bottom: 8px; position: relative; }
+  .reward-card .reward-icon { font-size: 2.6rem; display: block; margin-bottom: 9px; position: relative; }
+  .reward-card p { font-size: 0.8rem; color: var(--text-light); line-height: 1.6; position: relative; }
+  .reward-progress-text { margin-top: 11px; font-size: 0.86rem; color: var(--foam); font-weight: 600; position: relative; }
+
+  /* LEADERBOARD */
+  .leaderboard-row {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(75,163,211,0.13);
+    border-radius: 12px; padding: 12px 15px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 11px;
+    transition: background 0.2s;
+  }
+  .leaderboard-row:hover { background: rgba(255,255,255,0.07); }
+  .rank-num { font-family: 'Cinzel', serif; font-size: 1rem; font-weight: 700; width: 28px; text-align: center; flex-shrink: 0; }
+  .rank-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--sea), var(--navy));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+  .rank-name { flex: 1; font-weight: 600; font-size: 0.88rem; }
+  .rank-score { font-family: 'Cinzel', serif; color: var(--green-light); font-weight: 700; font-size: 0.92rem; }
+  .mini-bar { width: 70px; height: 5px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  .mini-bar-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--green-light)); border-radius: 3px; }
+
+  /* ADMIN */
+  .admin-header {
+    background: rgba(8,26,69,0.95); backdrop-filter: blur(12px);
+    border-bottom: 2px solid var(--gold);
+    padding: 15px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .admin-header h2 { font-family: 'Cinzel', serif; color: var(--gold-light); font-size: 0.88rem; letter-spacing: 3px; }
+  .admin-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 12px; padding: 16px; max-width: 700px; margin: 0 auto;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(75,163,211,0.18);
+    border-radius: 15px; padding: 16px; text-align: center;
+  }
+  .stat-box .big-num { font-family: 'Cinzel', serif; font-size: 2rem; font-weight: 700; color: var(--gold-light); display: block; }
+  .stat-box .stat-label { font-size: 0.68rem; color: var(--foam); letter-spacing: 2px; margin-top: 4px; display: block; }
+  .admin-guest-row {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(75,163,211,0.13);
+    border-radius: 12px; padding: 12px 15px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .guest-totem { font-size: 1.45rem; flex-shrink: 0; }
+  .guest-info { flex: 1; }
+  .guest-info .name { font-weight: 700; font-size: 0.9rem; }
+  .guest-info .room { font-size: 0.7rem; color: var(--foam); }
+  .guest-pts { font-family: 'Cinzel', serif; color: var(--green-light); font-weight: 700; }
+
+  /* SUBMIT BUTTON */
+  .submit-progress-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--sea), var(--navy-mid));
+    border: 1.5px solid rgba(75,163,211,0.5);
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    color: white;
+    cursor: pointer;
+    margin-top: 18px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 16px rgba(30,111,168,0.3);
+  }
+  .submit-progress-btn:hover { background: linear-gradient(135deg, #2585c4, #1a3d8a); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(30,111,168,0.5); }
+
+  /* WITTY CAUTION MODAL */
+  .caution-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(5,13,36,0.88);
+    backdrop-filter: blur(6px);
+    z-index: 500;
+    align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .caution-overlay.show { display: flex; }
+  .caution-box {
+    background: linear-gradient(135deg, rgba(13,44,107,0.95), rgba(8,26,69,0.98));
+    border: 1.5px solid rgba(201,168,76,0.4);
+    border-radius: 20px;
+    padding: 28px 24px;
+    max-width: 340px; width: 100%;
+    text-align: center;
+    animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .caution-emoji { font-size: 3rem; margin-bottom: 12px; display: block; }
+  .caution-title { font-family: 'Cinzel', serif; font-size: 1rem; color: var(--gold-light); margin-bottom: 10px; letter-spacing: 2px; }
+  .caution-msg { font-size: 0.85rem; color: var(--foam); line-height: 1.7; margin-bottom: 20px; }
+  .caution-box button { padding: 11px 28px; border-radius: 10px; font-family: 'Cinzel', serif; font-size: 0.82rem; letter-spacing: 2px; cursor: pointer; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(75,163,211,0.35); color: var(--sky); transition: all 0.2s; }
+  .caution-box button:hover { background: rgba(75,163,211,0.15); }
+
+  /* SUBMIT SUCCESS MODAL */
+  .submit-success-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(5,13,36,0.88);
+    backdrop-filter: blur(6px);
+    z-index: 500;
+    align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .submit-success-overlay.show { display: flex; }
+  .submit-success-box {
+    background: linear-gradient(135deg, rgba(45,138,94,0.2), rgba(13,44,107,0.95));
+    border: 1.5px solid rgba(77,184,138,0.5);
+    border-radius: 20px;
+    padding: 28px 24px;
+    max-width: 340px; width: 100%;
+    text-align: center;
+    animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 0 40px rgba(45,138,94,0.2);
+  }
+  .ss-icon { font-size: 3rem; margin-bottom: 12px; display: block; }
+  .ss-title { font-family: 'Cinzel', serif; font-size: 1rem; color: var(--green-light); margin-bottom: 10px; letter-spacing: 2px; }
+  .ss-msg { font-size: 0.85rem; color: var(--foam); line-height: 1.7; margin-bottom: 20px; }
+  .ss-score { font-family: 'Cinzel', serif; font-size: 1.6rem; color: var(--gold-light); font-weight: 700; margin: 8px 0; }
+  .submit-success-box button { padding: 11px 28px; border-radius: 10px; font-family: 'Cinzel', serif; font-size: 0.82rem; letter-spacing: 2px; cursor: pointer; background: linear-gradient(135deg, var(--green), var(--green-light)); border: none; color: white; transition: all 0.2s; }
+  .submit-success-box button:hover { transform: translateY(-1px); }
+
+  /* ECO-HERO ANNOUNCEMENT */
+  #thankyou {
+    display: none;
+    position: fixed; inset: 0;
+    z-index: 1000;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 24px 20px;
+    overflow-y: auto;
+  }
+  #thankyou.show { display: flex; }
+  #thankyou::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 50% 30%, rgba(13,44,107,0.97), rgba(5,13,36,0.99));
+    z-index: -1;
+  }
+  #thankyou::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(75,163,211,0.025) 60px, rgba(75,163,211,0.025) 61px);
+    z-index: -1;
+  }
+
+  .hero-announcement {
+    background: linear-gradient(135deg, rgba(201,168,76,0.14), rgba(13,44,107,0.65));
+    border: 2px solid var(--gold);
+    border-radius: 24px;
+    padding: 28px 22px;
+    max-width: 380px; width: 100%;
+    position: relative; overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 0 80px rgba(201,168,76,0.2), 0 0 30px rgba(201,168,76,0.1);
+  }
+  .hero-announcement::before {
+    content: '';
+    position: absolute; top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: conic-gradient(transparent, rgba(201,168,76,0.06), transparent 30%);
+    animation: spinConic 8s linear infinite;
+  }
+
+  .hero-crown { font-size: 3rem; display: block; margin-bottom: 6px; animation: crownBounce 0.8s ease-out; position: relative; }
+  @keyframes crownBounce {
+    0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+    60% { transform: scale(1.2) rotate(5deg); }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  .hero-tag {
+    font-family: 'Cinzel', serif; font-size: 0.65rem;
+    letter-spacing: 5px; color: var(--sky); margin-bottom: 10px; position: relative;
+  }
+
+  .hero-name-display {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.3rem, 5vw, 1.9rem);
+    color: var(--gold-light);
+    text-shadow: 0 2px 20px rgba(201,168,76,0.5);
+    margin-bottom: 4px;
+    position: relative;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+
+  .hero-room-display {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.8rem, 2.5vw, 0.95rem);
+    color: var(--foam); margin-bottom: 14px; position: relative;
+  }
+
+  .hero-divider {
+    width: 50px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0 auto 14px; position: relative;
+  }
+
+  .hero-message {
+    font-size: clamp(0.78rem, 2.2vw, 0.86rem);
+    color: var(--foam); line-height: 1.8; position: relative;
+  }
+  .hero-message strong { color: var(--white); }
+
+  .ty-stars { font-size: 1.6rem; margin-bottom: 10px; position: relative; animation: starFade 0.8s ease-out 0.3s both; }
+  @keyframes starFade { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+
+  /* NAV */
+  .nav-tabs {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(8,26,69,0.96); backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(75,163,211,0.2);
+    display: flex; z-index: 100;
+  }
+  .nav-tab {
+    flex: 1; padding: 11px 8px; text-align: center;
+    cursor: pointer; border: none; background: none;
+    color: rgba(255,255,255,0.32); font-size: 0.6rem; letter-spacing: 1px;
+    font-family: 'Lato', sans-serif; transition: color 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .nav-tab .tab-icon { font-size: 1.1rem; }
+  .nav-tab.active { color: var(--sky); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 88px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: linear-gradient(135deg, var(--green), var(--navy-mid));
+    border: 1px solid var(--green-light);
+    border-radius: 30px; padding: 10px 22px;
+    font-weight: 700; font-size: 0.86rem;
+    z-index: 200; opacity: 0; transition: all 0.4s;
+    white-space: nowrap; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .mb-80 { margin-bottom: 80px; }
+  .mt-16 { margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="wave-bg">
+  <svg viewBox="0 0 1200 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,100 C200,40 400,160 600,100 C800,40 1000,160 1200,100 L1200,180 L0,180Z" fill="rgba(75,163,211,1)"/>
+    <path d="M0,130 C300,70 600,170 900,110 C1050,80 1150,140 1200,120 L1200,180 L0,180Z" fill="rgba(30,111,168,0.8)"/>
+  </svg>
+</div>
+
+<!-- ========== PRE-GAME CTA ========== -->
+<div id="view-cta" class="view active">
+  <div class="cta-resort-name">THE BEACH CALATAGAN MEDITERRANEO</div>
+  <div class="cta-main-title">Azure Odyssey</div>
+  <div class="cta-subtitle">ECO-EXPLORER CHALLENGE</div>
+
+  <div class="ocean-scene">
+    <span class="orbit-item">🌿</span>
+    <span class="orbit-item">🐚</span>
+    <span class="orbit-item">🌊</span>
+    <span class="orbit-item">⭐</span>
+    <span class="main-emoji">🐢</span>
+  </div>
+
+  <p class="cta-tagline">Will you be <em>today's Hero?</em></p>
+  <p class="cta-sub">
+    Scan to join the Odyssey and earn your place on our <strong style="color:var(--gold-light)">Legacy Wall.</strong><br>
+    Every small act keeps The Beach beautiful — for you, for the sea, and for all who come after.
+  </p>
+
+  <div class="cta-divider"></div>
+
+  <button class="btn-gold" onclick="goToForm()">JOIN THE ODYSSEY ➤</button>
+  <div style="margin-top: 16px;">
+    <button class="btn-secondary" onclick="showAdmin()">🏛 Resort Staff View</button>
+  </div>
+</div>
+
+<!-- ========== SIGN-IN FORM ========== -->
+<div class="view" id="view-splash">
+  <div id="splash">
+    <div class="logo-area">
+      <h1>THE BEACH CALATAGAN</h1>
+      <p>MEDITERRANEO</p>
+    </div>
+    <div class="form-card">
+      <h3>REGISTER YOUR JOURNEY</h3>
+      <div class="input-group">
+        <input type="text" id="guestNameInput" placeholder="Your Full Name" />
+        <input type="text" id="roomInput" placeholder="Room / Cottage Number" />
+      </div>
+      <button class="btn-primary" onclick="startGuest()">START MY QUEST 🌿</button>
+    </div>
+    <button class="btn-secondary" onclick="goToCTA()" style="font-size:0.75rem; padding: 9px 18px;">← Back</button>
+  </div>
+</div>
+
+<!-- ========== GUEST DASHBOARD ========== -->
+<div class="view" id="view-guest">
+  <div class="top-bar">
+    <div>
+      <div class="resort-name">AZURE ODYSSEY</div>
+      <div class="guest-name-small" id="displayName">Guest</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="eco-score-pill">🌿 <span id="scoreDisplay">0</span> pts</div>
+      <button onclick="goToCTA()" title="Back to Menu" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.18);border-radius:8px;padding:6px 11px;color:var(--foam);font-size:0.68rem;letter-spacing:1px;cursor:pointer;font-family:'Lato',sans-serif;transition:background 0.2s;white-space:nowrap;">⌂ MENU</button>
+    </div>
+  </div>
+
+  <!-- MY JOURNEY -->
+  <div id="tab-totem" class="tab-content">
+    <div class="section mb-80">
+
+      <div class="totem-card">
+        <span class="totem-creature" id="totemCreature">🌱</span>
+        <div class="totem-level" id="totemLevel">Seedling Explorer</div>
+        <div class="totem-desc" id="totemDesc">Your journey as an Eco-Explorer has just begun.</div>
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>PATH TO PROTECTOR STATUS</span>
+            <span id="progressLabel">0 / 160 pts</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">TODAY'S QUESTS</div>
+
+      <div class="quest-card" id="q0" onclick="completeQuest(0)">
+        <div class="quest-icon">❄️</div>
+        <div class="quest-info">
+          <div class="quest-name">"Cool Breeze"</div>
+          <div class="quest-desc">Turn off AC/Lights when leaving the room</div>
+        </div>
+        <div class="quest-points"><div class="pts">20</div><div class="pts-label">PTS</div></div>
+        <div class="check-circle" id="chk0">✓</div>
+      </div>
+
+      <div class="quest-card" id="q1" onclick="completeQuest(1)">
+        <div class="quest-icon">🏖️</div>
+        <div class="quest-info">
+          <div class="quest-name">"Tide Turner"</div>
+          <div class="quest-desc">Reuse your towels/linens for the day</div>
+        </div>
+        <div class="quest-points"><div class="pts">30</div><div class="pts-label">PTS</div></div>
+        <div class="check-circle" id="chk1">✓</div>
+      </div>
+
+      <div class="quest-card" id="q2" onclick="completeQuest(2)">
+        <div class="quest-icon">♻️</div>
+        <div class="quest-info">
+          <div class="quest-name">"Clean Coast"</div>
+          <div class="quest-desc">Bring one piece of plastic from the shore to the bin</div>
+        </div>
+        <div class="quest-points"><div class="pts">50</div><div class="pts-label">PTS</div></div>
+        <div class="check-circle" id="chk2">✓</div>
+      </div>
+
+      <div class="quest-card" id="q3" onclick="completeQuest(3)">
+        <div class="quest-icon">🍽️</div>
+        <div class="quest-info">
+          <div class="quest-name">"Plate Pilot"</div>
+          <div class="quest-desc">Finish your entire meal (Zero Food Waste) at the restaurant</div>
+        </div>
+        <div class="quest-points"><div class="pts">40</div><div class="pts-label">PTS</div></div>
+        <div class="check-circle" id="chk3">✓</div>
+      </div>
+
+      <div class="quest-card" id="q4" onclick="completeQuest(4)">
+        <div class="quest-icon">📸</div>
+        <div class="quest-info">
+          <div class="quest-name">"Nature Scout"</div>
+          <div class="quest-desc">Share/Upload a photo of a local bird or plant found on-site</div>
+        </div>
+        <div class="quest-points"><div class="pts">20</div><div class="pts-label">PTS</div></div>
+        <div class="check-circle" id="chk4">✓</div>
+      </div>
+
+      <button class="submit-progress-btn" onclick="submitProgress()">📋 SUBMIT MY PROGRESS</button>
+
+      <div class="section-title mt-16">GRAND PRIZE</div>
+      <div class="reward-card">
+        <span class="reward-icon">🏆</span>
+        <h3>Eco-Hero Legacy Wall</h3>
+        <p>Complete all quests and reach <strong>160 pts</strong> — your name goes on The Beach Calatagan Legacy Wall at the front desk, claimed as <em>Eco-Hero of the Year.</em></p>
+        <div class="reward-progress-text" id="rewardProgress">Keep going — <span id="ptsNeeded">160</span> more points to unlock.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div id="tab-board" class="tab-content" style="display:none;">
+    <div class="section mb-80">
+      <div class="section-title mt-16">ECO LEADERBOARD</div>
+      <div id="leaderboardList"></div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="navTotem" onclick="switchTab('totem')">
+      <span class="tab-icon">🌿</span>MY JOURNEY
+    </button>
+    <button class="nav-tab" id="navBoard" onclick="switchTab('board')">
+      <span class="tab-icon">🏆</span>LEADERBOARD
+    </button>
+    <button class="nav-tab" id="navCheckout" onclick="showCheckout()">
+      <span class="tab-icon">✅</span>CHECK IN
+    </button>
+  </div>
+</div>
+
+<!-- ========== ADMIN ========== -->
+<div class="view" id="view-admin">
+  <div class="admin-header">
+    <div>
+      <div style="font-size:0.6rem; letter-spacing:3px; color:var(--foam);">RESORT STAFF</div>
+      <h2>ECO-EXPLORER DASHBOARD</h2>
+    </div>
+    <button class="btn-secondary" onclick="goToCTA()" style="padding:8px 14px; font-size:0.7rem;">← EXIT</button>
+  </div>
+
+  <div class="admin-grid">
+    <div class="stat-box">
+      <span class="big-num" id="adminTotal">0</span>
+      <span class="stat-label">ACTIVE GUESTS</span>
+    </div>
+    <div class="stat-box">
+      <span class="big-num" id="adminQuests">0</span>
+      <span class="stat-label">QUESTS DONE</span>
+    </div>
+    <div class="stat-box">
+      <span class="big-num" id="adminPoints">0</span>
+      <span class="stat-label">TOTAL ECO-PTS</span>
+    </div>
+    <div class="stat-box">
+      <span class="big-num" id="adminHeroes">0</span>
+      <span class="stat-label">ECO-HEROES</span>
+    </div>
+  </div>
+
+  <div class="section mb-80">
+    <div class="section-title">GUEST ACTIVITY</div>
+    <div id="adminGuestList"></div>
+    <div style="text-align:center; color:var(--foam); font-size:0.83rem; margin-top:16px; line-height:1.8;" id="adminEmpty">
+      No guests registered yet.<br>
+      <span style="font-size:0.72rem; opacity:0.55;">Guests appear here once they begin the Odyssey.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ========== WITTY CAUTION MODAL ========== -->
+<div class="caution-overlay" id="cautionOverlay">
+  <div class="caution-box">
+    <span class="caution-emoji">🌊</span>
+    <div class="caution-title">HOLD YOUR TIDE!</div>
+    <p class="caution-msg" id="cautionMsg">The ocean didn't save itself by doing nothing. Tap a quest to complete it first — then come back to submit!</p>
+    <button onclick="closeCaution()">GOT IT 👍</button>
+  </div>
+</div>
+
+<!-- ========== SUBMIT SUCCESS MODAL ========== -->
+<div class="submit-success-overlay" id="submitSuccessOverlay">
+  <div class="submit-success-box">
+    <span class="ss-icon">🌿</span>
+    <div class="ss-title">PROGRESS SUBMITTED!</div>
+    <div class="ss-score" id="ssScore">0 pts</div>
+    <p class="ss-msg" id="ssMsg">Your eco-journey has been recorded. Show this to the front desk or keep going to reach Eco-Hero status!</p>
+    <button onclick="closeSubmitSuccess()">CONTINUE JOURNEY ➤</button>
+  </div>
+</div>
+
+<!-- ========== ECO-HERO SCREEN ========== -->
+<div id="thankyou">
+  <div class="ty-stars">✨ 🌊 ✨</div>
+
+  <div class="hero-announcement">
+    <span class="hero-crown">👑</span>
+    <div class="hero-tag">TODAY'S ECO-HERO</div>
+    <div class="hero-name-display" id="tyHeroName">Guest Name</div>
+    <div class="hero-room-display">from Room <span id="tyRoom">00</span></div>
+    <div class="hero-divider"></div>
+    <p class="hero-message">
+      <strong>"Thank you for keeping<br>The Beach Calatagan Mediterraneo beautiful!"</strong><br><br>
+      You've earned your place on the <strong>Eco-Hero Legacy Wall</strong> at the front desk. 🌿<br><br>
+      Show this screen to the front desk to claim your recognition.
+    </p>
+  </div>
+
+  <button class="btn-gold" onclick="dismissThankyou()" style="margin-bottom: 13px;">CLAIM MY LEGACY 🏆</button>
+  <button class="btn-secondary" onclick="dismissThankyou()" style="font-size:0.76rem;">Back to Dashboard</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'bcm_azure_odyssey_v1';
+  const SESSION_KEY = 'bcm_active_session_v1';
+  let guestName = '';
+  let roomNum = '';
+  let currentScore = 0;
+  let questsDone = [false, false, false, false, false];
+  const questPoints = [20, 30, 50, 40, 20];
+  const MAX_PTS = 160;
+
+  const TOTEM_LEVELS = [
+    { min: 0,   creature: '🌱', level: 'Seedling Explorer',  desc: 'Your journey as an Eco-Explorer has just begun.' },
+    { min: 20,  creature: '🐠', level: 'Reef Wanderer',      desc: 'The sea creatures notice your kindness.' },
+    { min: 60,  creature: '🐢', level: 'Turtle Guardian',    desc: 'A sea turtle spirit guides your path.' },
+    { min: 110, creature: '🌊', level: 'Ocean Protector',    desc: 'The ocean flows through you.' },
+    { min: 160, creature: '🌟', level: 'ECO-HERO',           desc: 'You are a legend of The Beach Calatagan!' },
+  ];
+
+  function loadGuests() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch { return []; }
+  }
+
+  function saveGuests(arr) { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+
+  function saveSession() {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ name: guestName, room: roomNum }));
+  }
+
+  function clearSession() {
+    localStorage.removeItem(SESSION_KEY);
+  }
+
+  function upsertGuest() {
+    const guests = loadGuests();
+    const idx = guests.findIndex(g => g.name === guestName && g.room === roomNum);
+    const entry = { name: guestName, room: roomNum, score: currentScore, quests: questsDone, ts: Date.now() };
+    if (idx >= 0) guests[idx] = entry; else guests.push(entry);
+    saveGuests(guests);
+    saveSession();
+  }
+
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function goToForm() { showView('view-splash'); }
+
+  function goToCTA() {
+    clearSession();
+    guestName = '';
+    roomNum = '';
+    currentScore = 0;
+    questsDone = [false, false, false, false, false];
+    showView('view-cta');
+  }
+
+  function startGuest() {
+    guestName = (document.getElementById('guestNameInput').value || '').trim();
+    roomNum = (document.getElementById('roomInput').value || '').trim();
+    if (!guestName) { showToast('Please enter your name 🙂'); return; }
+    if (!roomNum) { showToast('Please enter your room number 🏡'); return; }
+
+    const guests = loadGuests();
+    const existing = guests.find(g => g.name === guestName && g.room === roomNum);
+    if (existing) {
+      currentScore = existing.score || 0;
+      questsDone = existing.quests || [false,false,false,false,false];
+      showToast(`Welcome back, ${guestName}! 🌿`);
+    } else {
+      currentScore = 0;
+      questsDone = [false, false, false, false, false];
+    }
+
+    document.getElementById('displayName').textContent = `${guestName} · Room ${roomNum}`;
+    saveSession();
+    renderGuest();
+    showView('view-guest');
+    switchTab('totem');
+  }
+
+  // ====== AUTO-RESTORE SESSION ON REFRESH ======
+  function tryRestoreSession() {
+    try {
+      const session = JSON.parse(localStorage.getItem(SESSION_KEY));
+      if (!session || !session.name || !session.room) return false;
+
+      const guests = loadGuests();
+      const existing = guests.find(g => g.name === session.name && g.room === session.room);
+      if (!existing) return false;
+
+      guestName = session.name;
+      roomNum = session.room;
+      currentScore = existing.score || 0;
+      questsDone = existing.quests || [false,false,false,false,false];
+
+      document.getElementById('guestNameInput').value = guestName;
+      document.getElementById('roomInput').value = roomNum;
+      document.getElementById('displayName').textContent = `${guestName} · Room ${roomNum}`;
+      renderGuest();
+      showView('view-guest');
+      switchTab('totem');
+      return true;
+    } catch(e) { return false; }
+  }
+
+  function showAdmin() { renderAdmin(); showView('view-admin'); }
+
+  function renderGuest() {
+    document.getElementById('scoreDisplay').textContent = currentScore;
+    document.getElementById('progressLabel').textContent = `${currentScore} / ${MAX_PTS} pts`;
+    document.getElementById('progressFill').style.width = Math.min((currentScore / MAX_PTS) * 100, 100) + '%';
+
+    const pts = Math.max(0, MAX_PTS - currentScore);
+    document.getElementById('rewardProgress').innerHTML = pts > 0
+      ? `Keep going — <span id="ptsNeeded">${pts}</span> more points to unlock.`
+      : `🎉 <strong style="color:var(--gold-light)">ECO-HERO UNLOCKED!</strong> Show this screen to the front desk.`;
+
+    const level = [...TOTEM_LEVELS].reverse().find(l => currentScore >= l.min) || TOTEM_LEVELS[0];
+    document.getElementById('totemCreature').textContent = level.creature;
+    document.getElementById('totemLevel').textContent = level.level;
+    document.getElementById('totemDesc').textContent = level.desc;
+
+    questsDone.forEach((done, i) => {
+      const card = document.getElementById('q' + i);
+      const chk = document.getElementById('chk' + i);
+      if (done) {
+        card.classList.add('completed');
+        chk.style.background = 'var(--green)';
+        chk.style.borderColor = 'var(--green-light)';
+        chk.style.color = 'white';
+      } else {
+        card.classList.remove('completed');
+        chk.style.background = '';
+        chk.style.borderColor = '';
+        chk.style.color = 'transparent';
+      }
+    });
+  }
+
+  function completeQuest(i) {
+    if (questsDone[i]) { showToast('Already completed! ✅'); return; }
+    questsDone[i] = true;
+    currentScore += questPoints[i];
+    renderGuest();
+    upsertGuest();
+    showToast('+' + questPoints[i] + ' pts earned! 🌿');
+    if (currentScore >= MAX_PTS) setTimeout(showThankyou, 900);
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + tab).style.display = 'block';
+    const navEl = document.getElementById('nav' + tab.charAt(0).toUpperCase() + tab.slice(1));
+    if (navEl) navEl.classList.add('active');
+    if (tab === 'board') renderLeaderboard();
+  }
+
+  function renderLeaderboard() {
+    const guests = loadGuests().sort((a, b) => b.score - a.score);
+    const list = document.getElementById('leaderboardList');
+    list.innerHTML = '';
+
+    if (!guests.length) {
+      list.innerHTML = '<div style="text-align:center;padding:40px 20px"><div style="font-size:2.5rem;margin-bottom:12px">🌊</div><p style="color:var(--foam);font-size:0.88rem;line-height:1.8">The ocean awaits its first hero.<br><span style="opacity:0.6;font-size:0.78rem">Complete a quest to appear here!</span></p></div>';
+      return;
+    }
+
+    const ranks = ['🥇', '🥈', '🥉'];
+    guests.slice(0, 10).forEach((g, i) => {
+      const level = [...TOTEM_LEVELS].reverse().find(l => g.score >= l.min) || TOTEM_LEVELS[0];
+      const isMe = g.name === guestName && g.room === roomNum;
+      const row = document.createElement('div');
+      row.className = 'leaderboard-row';
+      if (isMe) row.style.borderColor = 'rgba(75,163,211,0.55)';
+      row.innerHTML = '<div class="rank-num">' + (i < 3 ? ranks[i] : '#' + (i+1)) + '</div>'
+        + '<div class="rank-avatar">' + level.creature + '</div>'
+        + '<div class="rank-name">' + g.name + (isMe ? ' <span style="color:var(--sky);font-size:0.68rem">(you)</span>' : '')
+        + '<br><span style="font-size:0.68rem;color:var(--foam);font-weight:400">Room ' + g.room + '</span>'
+        + '<div class="mini-bar"><div class="mini-bar-fill" style="width:' + Math.min((g.score/MAX_PTS)*100, 100) + '%"></div></div></div>'
+        + '<div class="rank-score">' + g.score + ' pts</div>';
+      list.appendChild(row);
+    });
+  }
+
+  function showCheckout() {
+    if (currentScore >= MAX_PTS) { showThankyou(); return; }
+    const pts = MAX_PTS - currentScore;
+    showToast(currentScore + ' pts so far! ' + pts + ' more to Eco-Hero 🐢');
+  }
+
+  function renderAdmin() {
+    const guests = loadGuests();
+    const totalQ = guests.reduce((s, g) => s + (g.quests || []).filter(Boolean).length, 0);
+    const totalP = guests.reduce((s, g) => s + (g.score || 0), 0);
+    const heroes = guests.filter(g => g.score >= MAX_PTS).length;
+
+    document.getElementById('adminTotal').textContent = guests.length;
+    document.getElementById('adminQuests').textContent = totalQ;
+    document.getElementById('adminPoints').textContent = totalP;
+    document.getElementById('adminHeroes').textContent = heroes;
+
+    const list = document.getElementById('adminGuestList');
+    const empty = document.getElementById('adminEmpty');
+    list.innerHTML = '';
+
+    if (!guests.length) { empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+
+    guests.sort((a, b) => b.score - a.score).forEach(g => {
+      const level = [...TOTEM_LEVELS].reverse().find(l => g.score >= l.min) || TOTEM_LEVELS[0];
+      const row = document.createElement('div');
+      row.className = 'admin-guest-row';
+      row.innerHTML = '<div class="guest-totem">' + level.creature + '</div>'
+        + '<div class="guest-info"><div class="name">' + g.name + (g.score >= MAX_PTS ? ' ⭐' : '') + '</div>'
+        + '<div class="room">Room ' + g.room + ' · ' + level.level + '</div>'
+        + '<div class="mini-bar" style="width:100%;margin-top:5px"><div class="mini-bar-fill" style="width:' + Math.min((g.score/MAX_PTS)*100,100) + '%"></div></div></div>'
+        + '<div class="guest-pts">' + g.score + ' pts</div>';
+      list.appendChild(row);
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ====== TRIUMPH FANFARE (Web Audio API) ======
+  function playTriumph() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+      // Master compressor to keep everything loud without clipping
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -6;
+      compressor.knee.value = 3;
+      compressor.ratio.value = 4;
+      compressor.attack.value = 0.001;
+      compressor.release.value = 0.1;
+
+      // Master gain — full blast
+      const masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(1.8, ctx.currentTime);
+      compressor.connect(masterGain);
+      masterGain.connect(ctx.destination);
+
+      function playNote(freq, startTime, duration, type = 'square', vol = 0.7, detune = 0) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(compressor);
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+        osc.detune.setValueAtTime(detune, startTime);
+        gain.gain.setValueAtTime(0, startTime);
+        gain.gain.linearRampToValueAtTime(vol, startTime + 0.01);
+        gain.gain.setValueAtTime(vol, startTime + duration - 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.01);
+      }
+
+      function playDrum(startTime, vol = 1.0) {
+        // Kick drum — noise burst + pitch drop
+        const bufSize = ctx.sampleRate * 0.12;
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 3);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol * 2.5, startTime);
+        g.gain.exponentialRampToValueAtTime(0.001, startTime + 0.12);
+        src.connect(g);
+        g.connect(compressor);
+        src.start(startTime);
+        src.stop(startTime + 0.15);
+
+        // Sub bass thud
+        const sub = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        sub.connect(subGain);
+        subGain.connect(compressor);
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(120, startTime);
+        sub.frequency.exponentialRampToValueAtTime(40, startTime + 0.15);
+        subGain.gain.setValueAtTime(vol * 2.0, startTime);
+        subGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.2);
+        sub.start(startTime);
+        sub.stop(startTime + 0.22);
+      }
+
+      function playCymbal(startTime, vol = 0.5) {
+        const bufSize = ctx.sampleRate * 0.4;
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 1.5);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        // High-pass filter for cymbal shimmer
+        const hpf = ctx.createBiquadFilter();
+        hpf.type = 'highpass';
+        hpf.frequency.value = 6000;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol * 2.0, startTime);
+        g.gain.exponentialRampToValueAtTime(0.001, startTime + 0.4);
+        src.connect(hpf);
+        hpf.connect(g);
+        g.connect(compressor);
+        src.start(startTime);
+        src.stop(startTime + 0.45);
+      }
+
+      const t = ctx.currentTime;
+
+      // === PART 1: Dramatic build (0.0 - 0.55s) ===
+      // Ascending trumpet-like stabs
+      playNote(392.00, t + 0.00, 0.14, 'square', 0.8);          // G4
+      playDrum(t + 0.00, 0.9);
+      playNote(392.00, t + 0.00, 0.14, 'sawtooth', 0.5, -8);    // G4 detune layer
+
+      playNote(523.25, t + 0.16, 0.14, 'square', 0.8);          // C5
+      playDrum(t + 0.16, 0.7);
+
+      playNote(659.25, t + 0.32, 0.14, 'square', 0.8);          // E5
+      playNote(659.25, t + 0.32, 0.14, 'sawtooth', 0.5, 10);
+
+      // === PART 2: The BIG triumphant chord hit (0.55s) ===
+      playDrum(t + 0.55, 1.2);
+      playCymbal(t + 0.55, 0.9);
+
+      // Full chord — C Major voicing, layered timbres
+      [[261.63, 'square',   0.9],   // C4 root
+       [329.63, 'square',   0.85],  // E4
+       [392.00, 'square',   0.85],  // G4
+       [523.25, 'square',   0.9],   // C5
+       [659.25, 'sawtooth', 0.7],   // E5
+       [783.99, 'sawtooth', 0.7],   // G5
+       [1046.5, 'square',   0.75],  // C6 top
+       [261.63, 'sawtooth', 0.5, 12],  // C4 detune shimmer
+       [523.25, 'sawtooth', 0.5, -9],  // C5 detune shimmer
+      ].forEach(([freq, type, vol, det = 0]) => {
+        playNote(freq, t + 0.55, 1.4, type, vol, det);
+      });
+
+      // === PART 3: Victory roll flourish (0.75 - 1.05s) ===
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, i) => {
+        playNote(freq, t + 0.75 + i * 0.07, 0.15, 'square', 0.65);
+      });
+
+      // === PART 4: Final glorious hold chord (1.1 - 2.4s) ===
+      playDrum(t + 1.1, 1.3);
+      playCymbal(t + 1.1, 1.0);
+
+      [[261.63, 'square',   1.0],
+       [329.63, 'square',   0.9],
+       [392.00, 'square',   0.9],
+       [523.25, 'square',   1.0],
+       [659.25, 'square',   0.85],
+       [783.99, 'sawtooth', 0.8],
+       [1046.5, 'square',   0.9],
+       [1318.5, 'sawtooth', 0.6],
+       [261.63, 'sawtooth', 0.45, 15],
+       [783.99, 'sawtooth', 0.45, -12],
+      ].forEach(([freq, type, vol, det = 0]) => {
+        playNote(freq, t + 1.1, 1.4, type, vol, det);
+      });
+
+      // Fade master out gracefully at the end
+      masterGain.gain.setValueAtTime(1.8, t + 2.0);
+      masterGain.gain.exponentialRampToValueAtTime(0.001, t + 2.6);
+
+    } catch(e) { console.warn('Audio failed:', e); }
+  }
+
+  // ====== SUBMIT PROGRESS ======
+  const wittyWarnings = [
+    { emoji: '🌊', msg: "The ocean didn't save itself by doing nothing. Tap a quest to complete it first — then come back to submit!" },
+    { emoji: '🐢', msg: "Even sea turtles take one stroke before they surface. Complete at least one quest before submitting!" },
+    { emoji: '🌱', msg: "You can't harvest what you haven't planted. Tick a quest first, then we'll talk submissions!" },
+    { emoji: '🐚', msg: "A blank shell makes no sound. Do at least one eco-act before submitting your odyssey!" },
+    { emoji: '🦀', msg: "Even the humble crab leaves footprints in the sand. Complete a quest first, brave explorer!" },
+  ];
+
+  function submitProgress() {
+    if (currentScore === 0) {
+      const w = wittyWarnings[Math.floor(Math.random() * wittyWarnings.length)];
+      document.querySelector('#cautionOverlay .caution-emoji').textContent = w.emoji;
+      document.getElementById('cautionMsg').textContent = w.msg;
+      document.getElementById('cautionOverlay').classList.add('show');
+      return;
+    }
+    const done = questsDone.filter(Boolean).length;
+    const msgs = [
+      `You've completed ${done} quest${done > 1 ? 's' : ''} so far — the sea thanks you! 🌊`,
+      `${done} eco-act${done > 1 ? 's' : ''} done! Every wave starts with a single drop. 🐢`,
+      `The Legacy Wall is watching — ${done} quest${done > 1 ? 's' : ''} completed! Keep it up. 🌿`,
+    ];
+    document.getElementById('ssScore').textContent = currentScore + ' pts';
+    document.getElementById('ssMsg').textContent = msgs[Math.floor(Math.random() * msgs.length)];
+    document.getElementById('submitSuccessOverlay').classList.add('show');
+    upsertGuest();
+  }
+
+  function closeCaution() { document.getElementById('cautionOverlay').classList.remove('show'); }
+  function closeSubmitSuccess() { document.getElementById('submitSuccessOverlay').classList.remove('show'); }
+
+  function showThankyou() {
+    document.getElementById('tyHeroName').textContent = guestName;
+    document.getElementById('tyRoom').textContent = roomNum;
+    document.getElementById('thankyou').classList.add('show');
+    playTriumph();
+  }
+
+  function dismissThankyou() {
+    document.getElementById('thankyou').classList.remove('show');
+  }
+
+  // ====== INIT — try restoring session on page load ======
+  tryRestoreSession();
+</script>
+</body>
+</html>
